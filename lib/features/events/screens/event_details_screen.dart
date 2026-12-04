@@ -77,6 +77,17 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
     final url = _event.imageUrl.trim();
     if (url.isEmpty) return assetImage();
 
+    // Asset path (network URL nahi) ho to seedha asset se load karo
+    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+      return Image.asset(
+        url,
+        fit: BoxFit.cover,
+        alignment: Alignment.centerRight,
+        errorBuilder: (_, __, ___) => assetImage(),
+      );
+    }
+
+    // Network URL
     return Image.network(
       url,
       fit: BoxFit.cover,

@@ -2,8 +2,12 @@
 //
 // Training screen (YouTube-style feed):
 //   - Header: shared MbgAppHeader (back arrow, title, search + bell + profile)
-//   - Scrollable filter chips: All / Training / Webinars / Events / CEUs
+//   - Scrollable filter chips: All / Learning Opportunities / Webinars /
+//     Events / CEUs
 //   - Vertical feed of big image cards (16:9 thumbnail + title + meta)
+//
+// Har card par tap karne se ek hi EventDetailsScreen khulta hai
+// (image, title, date, content card ke hisaab se badalta hai).
 //
 // The bottom navigation bar is NOT drawn here: keep using your
 // existing app shell / BottomNavigationBar for it.
@@ -17,10 +21,8 @@ import 'package:mbg_community/features/events/data/event_mock_data.dart';
 import 'package:mbg_community/features/events/models/event_model.dart';
 import 'package:mbg_community/features/events/screens/event_details_screen.dart';
 import 'package:mbg_community/theme/typography.dart';
+import 'package:mbg_community/features/training/training_detail_screens.dart';
 import 'package:mbg_community/theme/color_themes.dart';
-import 'package:mbg_community/features/events/screens/events_hub_screen.dart';
-import 'package:mbg_community/features/events/screens/webinars_list_screen.dart';
-import 'package:mbg_community/features/training/training_programs_list_screen.dart';
 import 'package:mbg_community/widgets/mbg_app_header.dart';
 
 // ---------------------------------------------------------------------------
@@ -47,19 +49,37 @@ class _Item {
     required this.meta,
     this.badge = '',
     this.imageUrl = '',
+    this.description = '',
+    this.dateLabel = '',
+    this.timeLabel = '',
+    this.location = '',
+    this.speaker = '',
+    this.speakerRole = '',
+    this.duration = '',
+    this.level = '',
+    this.ceLabel = '',
+    this.highlights = const [],
+    this.modules = const [],
   });
 
   final _Kind kind;
   final String title;
-
-  /// e.g. "Webinar · Nov 20, 2026"
   final String meta;
-
-  /// Small dark badge on the thumbnail, e.g. "45 min", "Nov 20", "2 CEUs".
   final String badge;
-
-  /// Network URL (http/https) or asset path. Empty = mint placeholder.
   final String imageUrl;
+
+  // Details pages ke liye
+  final String description;
+  final String dateLabel;
+  final String timeLabel;
+  final String location;
+  final String speaker;
+  final String speakerRole;
+  final String duration;
+  final String level;
+  final String ceLabel;
+  final List<String> highlights;
+  final List<String> modules;
 }
 
 extension _KindX on _Kind {
@@ -98,6 +118,25 @@ const List<_Item> _items = [
     meta: 'Training Program · 6 modules · Self-paced',
     badge: '6 modules',
     imageUrl: 'assets/images/fn_notes.png',
+    description:
+    'A structured foundations program covering the core clinical '
+        'competencies every behavioral health professional needs.',
+    duration: 'Self-paced',
+    level: 'Beginner',
+    highlights: [
+      'Assess and document clients accurately',
+      'Build a strong therapeutic alliance',
+      'Apply evidence-based interventions',
+      'Meet ethical and professional standards',
+    ],
+    modules: [
+      'Foundations of Clinical Practice',
+      'Assessment and Documentation',
+      'Therapeutic Alliance and Communication',
+      'Evidence-Based Interventions',
+      'Ethics and Professional Boundaries',
+      'Final Assessment',
+    ],
   ),
   _Item(
     kind: _Kind.webinar,
@@ -105,6 +144,21 @@ const List<_Item> _items = [
     meta: 'Webinar · Nov 20, 2026 · Live',
     badge: '45 min',
     imageUrl: 'assets/images/fn_deescalation.png',
+    description:
+    'Practical de-escalation techniques for managing conflict and '
+        'distress in group therapy settings.',
+    dateLabel: 'Nov 20, 2026',
+    timeLabel: '6:00 PM EST',
+    duration: '45 min',
+    speaker: 'Dr. Maria Lopez',
+    speakerRole: 'Licensed Clinical Psychologist',
+    ceLabel: '1.0 CE',
+    highlights: [
+      'Recognize early signs of escalation',
+      'Use calm, non-confrontational language',
+      'Set group norms that prevent conflict',
+      'Debrief safely after an incident',
+    ],
   ),
   _Item(
     kind: _Kind.event,
@@ -112,6 +166,12 @@ const List<_Item> _items = [
     meta: 'Event · Dec 5, 2026 · Chicago, IL',
     badge: 'Dec 5',
     imageUrl: 'assets/images/cat_question.png',
+    description:
+    'Join peers and experts for a full day of learning, networking '
+        'and community building.',
+    dateLabel: 'Dec 5, 2026',
+    timeLabel: '9:00 AM – 5:00 PM',
+    location: 'Chicago, IL',
   ),
   _Item(
     kind: _Kind.ceu,
@@ -119,6 +179,23 @@ const List<_Item> _items = [
     meta: 'CEU · Maintain your credentials',
     badge: '2 CEUs',
     imageUrl: 'assets/images/cat_risk.png',
+    description:
+    'Earn 2 CEUs while strengthening your understanding of ethics '
+        'and professional boundaries.',
+    duration: '2 hours',
+    ceLabel: '2 CEUs',
+    highlights: [
+      'Understand your ethical obligations',
+      'Spot and manage boundary crossings',
+      'Handle dual relationships with confidence',
+      'Earn credits toward license renewal',
+    ],
+    modules: [
+      'Core Ethical Principles',
+      'Boundaries in Practice',
+      'Case Scenarios',
+      'Knowledge Check',
+    ],
   ),
   _Item(
     kind: _Kind.webinar,
@@ -126,6 +203,15 @@ const List<_Item> _items = [
     meta: 'Webinar · Dec 2, 2026 · Live',
     badge: '60 min',
     imageUrl: 'assets/images/cat_scenario.png',
+    description:
+    'Understand informed consent requirements when providing '
+        'telehealth services across state lines.',
+    dateLabel: 'Dec 2, 2026',
+    timeLabel: '5:30 PM EST',
+    duration: '60 min',
+    speaker: 'Dr. Aisha Khan',
+    speakerRole: 'Healthcare Compliance Specialist',
+    ceLabel: '1.0 CE',
   ),
   _Item(
     kind: _Kind.event,
@@ -133,6 +219,12 @@ const List<_Item> _items = [
     meta: 'Event · Dec 12, 2026 · Online',
     badge: 'Dec 12',
     imageUrl: 'assets/images/events_hero_banner.png',
+    description:
+    'A hands-on workshop to build practical supervision skills for '
+        'clinical supervisors.',
+    dateLabel: 'Dec 12, 2026',
+    timeLabel: '10:00 AM – 1:00 PM',
+    location: 'Online',
   ),
 ];
 
@@ -191,51 +283,90 @@ class _TrainingScreenState extends State<TrainingScreen> {
       ..showSnackBar(SnackBar(content: Text(name)));
   }
 
-  // Training card ke title se matching EventModel dhundta hai.
-  // Match na mile to pehla upcoming event (fallback).
-  EventModel? _findEvent(_Item item) {
-    final all = [...EventMockData.upcoming, ...EventMockData.past];
+  // Training item -> EventModel (Details page isi ko dikhata hai).
+  EventModel _toEventModel(_Item item) {
     final key = item.title.trim().toLowerCase();
-    for (final e in all) {
+
+    // 1) Mock data mein same title mile to wahi use karo (full content).
+    for (final e in [...EventMockData.upcoming, ...EventMockData.past]) {
       if (e.title.trim().toLowerCase() == key) return e;
     }
-    return EventMockData.upcoming.isNotEmpty
-        ? EventMockData.upcoming.first
-        : null;
-  }
 
-  void _openEventDetails(_Item item) {
-    final event = _findEvent(item);
-    if (event == null) {
-      _open(item.title);
-      return;
-    }
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => EventDetailsScreen(event: event)),
+    // 2) Warna ek base event lekar uspe is item ki details laga do.
+    final base = EventMockData.upcoming.first;
+    final metaParts = item.meta.split(' · ');
+    final fallbackDate = metaParts.length > 1 ? metaParts[1] : '';
+
+    return base.copyWith(
+      id: 'training-${item.kind.name}-${item.title.hashCode}',
+      title: item.title,
+      description:
+      item.description.isNotEmpty ? item.description : item.meta,
+      longDescription:
+      item.description.isNotEmpty ? item.description : item.meta,
+      imageUrl: item.imageUrl,
+      category: item.kind.label,
+      dateLabel: item.dateLabel.isNotEmpty ? item.dateLabel : fallbackDate,
+      timeLabel: item.timeLabel.isNotEmpty ? item.timeLabel : item.badge,
+      location: item.location.isNotEmpty ? item.location : 'Online',
     );
   }
+
+  // Program, Webinar, Event, CEU: sab ek hi Details page kholte hain.
+  // Har type apna alag Details page kholta hai.
   void _onItemTap(_Item item) {
+    final Widget page;
+
     switch (item.kind) {
       case _Kind.program:
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => TrainingProgramsListScreen()),
+        page = LearningDetailScreen(
+          title: item.title,
+          imageUrl: item.imageUrl,
+          description: item.description.isNotEmpty
+              ? item.description
+              : item.meta,
+          duration: item.duration,
+          level: item.level,
+          modules: item.modules,
+          highlights: item.highlights,
+        );
+        break;
+      case _Kind.ceu:
+        page = LearningDetailScreen(
+          title: item.title,
+          imageUrl: item.imageUrl,
+          description: item.description.isNotEmpty
+              ? item.description
+              : item.meta,
+          isCeu: true,
+          duration: item.duration,
+          creditsLabel: item.ceLabel,
+          modules: item.modules,
+          highlights: item.highlights,
         );
         break;
       case _Kind.webinar:
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => WebinarsListScreen()),
+        page = WebinarDetailScreen(
+          title: item.title,
+          thumbnailUrl: item.imageUrl,
+          description: item.description.isNotEmpty
+              ? item.description
+              : item.meta,
+          dateLabel: item.dateLabel,
+          timeLabel: item.timeLabel,
+          duration: item.duration,
+          speaker: item.speaker,
+          speakerRole: item.speakerRole,
+          ceLabel: item.ceLabel,
+          highlights: item.highlights,
         );
         break;
       case _Kind.event:
-        _openEventDetails(item);
-        break;
-      case _Kind.ceu:
-        _open(item.title);
+        page = EventDetailsScreen(event: _toEventModel(item));
         break;
     }
+
+    Navigator.push(context, MaterialPageRoute(builder: (_) => page));
   }
 
   List<_Item> get _visibleItems {

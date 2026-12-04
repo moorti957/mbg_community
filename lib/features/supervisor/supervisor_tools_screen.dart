@@ -3,15 +3,11 @@
 // Supervisor Tools — matches the reference design (306 x 611 px):
 //   • Header: shared MbgAppHeader (same as every other screen)
 //   • Shared MbgHeroBanner (same banner as every screen)
-//   • 6 tool cards: photo left, thin teal divider, serif title, text,
+//   • 9 tool cards: photo left, thin teal divider, title, text,
 //     mint chevron circle
 //
-// Fonts: DM Serif Display (titles) + DM Sans (text) via google_fonts
-// (pubspec.yaml:  google_fonts: ^6.2.1).
-//
-// Spacing: the whole screen sits inside `_Ref.screenH` / `_Ref.screenTop` /
-// `_Ref.screenBottom` padding, so no box touches the phone's edges.
-// All font sizes are scaled by `fontScale` (+4%).
+// Spacing: the whole screen sits inside the shared MbgAppHeader page
+// padding, so no box touches the phone's edges.
 //
 // Every size is a reference px measured from the screenshot. At runtime
 // `u = screenWidth / 306` converts them to logical px.
@@ -23,6 +19,7 @@ import 'package:flutter/services.dart';
 import 'package:mbg_community/widgets/mbg_app_header.dart';
 import 'package:mbg_community/widgets/mbg_hero_banner.dart';
 import 'package:mbg_community/features/supervisor/supervisor_tool_article_screen.dart';
+
 // ---------------------------------------------------------------------------
 // Design tokens
 // ---------------------------------------------------------------------------
@@ -57,15 +54,22 @@ class _Ref {
 // Images — put in assets/images/supervisor/ (folder listed in pubspec.yaml).
 class _Img {
   static const String hero = 'assets/images/supervisor/hero.jpg';
-  static const String coaching = 'assets/images/supervisor/staff_coaching.jpg';
   static const String templates =
       'assets/images/supervisor/clinical_supervision.jpg';
-  static const String qa = 'assets/images/supervisor/qa_review.jpg';
-  static const String audit = 'assets/images/supervisor/audit_readiness.jpg';
   static const String docReview =
       'assets/images/supervisor/documentation_review.jpg';
+  static const String coaching =
+      'assets/images/event_thumb.jpg';
+  static const String caseConsult =
+      'assets/images/event_thumb1.jpg';
+  static const String trauma = 'assets/images/expert_support.jpg';
+  static const String onboarding =
+      'assets/images/fn_notes.png';
+  static const String audit = 'assets/images/fn_trust.png';
   static const String corrective =
-      'assets/images/supervisor/corrective_action.jpg';
+      'assets/images/man2.png';
+  static const String agendas =
+      'assets/images/training.jpg';
 }
 
 TextStyle _sans(
@@ -75,13 +79,6 @@ TextStyle _sans(
       double h = 1.25,
     }) => AppTypography.style(fontSize: size, fontWeight: w, color: c, height: h);
 
-TextStyle _serifBold(double size, {Color? c, double h = 1.05}) =>
-    AppTypography.style(
-      fontSize: size,
-      fontWeight: FontWeight.w700, // 800 / 900 aur bhi bold
-      color: c,
-      height: h,
-    );
 // ---------------------------------------------------------------------------
 // Data
 // ---------------------------------------------------------------------------
@@ -111,17 +108,17 @@ final List<_Tool> _tools = <_Tool>[
     'Practical guides to coach staff and strengthen performance.',
   ),
   _Tool(
-    _Img.qa,
+    _Img.caseConsult,
     'Case Consultation Discussion Guides',
     'Structured prompts to guide case consultation conversations.',
   ),
   _Tool(
-    _Img.coaching,
+    _Img.trauma,
     'Trauma-Informed Supervision Resources',
     'Resources to supervise with a trauma-informed approach.',
   ),
   _Tool(
-    _Img.templates,
+    _Img.onboarding,
     'Staff Development & Onboarding Tools',
     'Tools to onboard new staff and support ongoing growth.',
   ),
@@ -136,7 +133,7 @@ final List<_Tool> _tools = <_Tool>[
     'Guidance for handling hard conversations and giving feedback.',
   ),
   _Tool(
-    _Img.docReview,
+    _Img.agendas,
     'Sample Supervision Agendas & Forms',
     'Sample agendas and forms to plan and document supervision.',
   ),
@@ -210,8 +207,9 @@ class SupervisorToolsScreen extends StatelessWidget {
                         title: 'Supervisor\nTools',
                         titleMaxLines: 2,
                         description:
-                        'Ready-to-use resources that support staff development, '
-                            'clinical oversight, and quality improvement.',
+                        'Ready-to-use resources that support staff '
+                            'development, clinical oversight, and quality '
+                            'improvement.',
                       ),
                       // Banner ke baad same gap jo baaki screens par hai.
                       SizedBox(height: 16 * MbgHeroBanner.scale(context)),
@@ -234,8 +232,6 @@ class SupervisorToolsScreen extends StatelessWidget {
     );
   }
 }
-
-// Hero → shared MbgHeroBanner (lib/widgets/mbg_hero_banner.dart)
 
 // ---------------------------------------------------------------------------
 // Tool card
@@ -300,7 +296,7 @@ class _ToolCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Same fixed size for every title — long ones wrap, never shrink
+                      // Same fixed size for every title — long ones wrap
                       Text(
                         data.title,
                         maxLines: 2,
@@ -308,7 +304,7 @@ class _ToolCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: _Ref.cardTitle * u,
                           color: AppColors.textPrimary,
-                          fontWeight:  FontWeight.w800,
+                          fontWeight: FontWeight.w800,
                           height: 1.08,
                         ),
                       ),
